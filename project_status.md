@@ -18,6 +18,9 @@ bgit is a Go/Cobra CLI for managing multiple Git identities. The current impleme
 - desktop SSH public key display and copy action for GitHub setup
 - desktop GitHub avatar display with initials fallback
 - desktop release workflow artifacts for Linux, Windows, and macOS
+- CLI release archives for Linux/macOS (amd64 and arm64) and Windows (amd64 and arm64), with legacy standalone binary assets retained
+- CLI RPM packaging for x86_64 and aarch64, SHA-256 checksums covering CLI and desktop release assets, and GitHub build provenance attestations
+- Release-generated WinGet, Scoop, Homebrew tap, and AUR manifests with archive hashes; external repository publication remains manual
 - automated validation with unit command coverage, comprehensive import/export integration tests, backup portability tests, Docker tests, and guarded real-account acceptance tests
 
 Code remains the source of truth for current behavior.
@@ -31,6 +34,18 @@ Recent fix:
 - Removing a binding now clears stale repo-local Git identity so the repository no longer keeps committing as the old bound user.
 - Deleting an identity now automatically removes its dependent repo bindings and workspace bindings, and clears repo-local Git identity from the affected repositories.
 - CLI confirmation prompts now accept non-TTY yes/no input, so scripted validation can cover delete, remote, check, and sync confirmation flows reliably.
+
+Recent CLI release engineering update (R-037):
+
+- The CLI release workflow checks Go formatting, runs `go vet` and `go test`, and scans dependencies with `govulncheck` before building release binaries.
+- Cross-platform CLI builds use `CGO_ENABLED=0`, `-trimpath`, disabled VCS build metadata, and embed the version from `version.txt`. Linux amd64 explicitly uses `GOAMD64=v1`.
+- Release archives use `bgit_<version>_<os>_<arch>` names and include the binary, LICENSE, and README; existing standalone binary filenames remain published for compatibility.
+- Linux RPMs map Go amd64/arm64 to RPM x86_64/aarch64. The release job validates RPM metadata and performs an isolated install, version check, and uninstall.
+- The release job checks archive integrity, generated manifest presence, version output, and SHA-256 for all final CLI and desktop release assets before publishing. Build provenance attestations are generated for release artifacts.
+- Pushes under `release-test/**` and manual dispatches execute the build and artifact-validation jobs without creating a GitHub Release, publishing attestations, or triggering the website hook; those publish steps remain limited to pushes on `main`.
+- `scripts/generate-package-manifests.py` creates versioned WinGet, Scoop, Homebrew, and AUR metadata from the built archive hashes. Publishing to WinGet, a ByteRings Scoop bucket/Homebrew tap, or AUR remains a manual maintainer action.
+- Local verification: `go test ./...`, `go vet ./...`, and cross-compilation for all six OS/architecture targets passed. Manifest generation fixtures and Python/ shell syntax checks passed. RPM building/install tests and the GitHub Actions workflow itself were not run locally because RPM tools are unavailable here and Actions requires GitHub.
+- The current version source is `0.12.4`; the latest checked-in `changelog.json` entry is `0.12.3`, so release notes for `0.12.4` use the workflow's generic fallback until its changelog entry is supplied.
 
 Recent desktop update:
 

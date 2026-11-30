@@ -4,9 +4,13 @@ on:
   push:
     branches:
       - main
+      - 'release-test/**'
+  workflow_dispatch:
 
 permissions:
   contents: write
+  id-token: write
+  attestations: write
 
 jobs:
   metadata:
@@ -44,7 +48,7 @@ jobs:
 
   build-cli:
     needs: metadata
-    if: needs.metadata.outputs.exists == 'false'
+    if: needs.metadata.outputs.exists == 'false' || github.event_name == 'workflow_dispatch' || github.ref != 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout code
@@ -55,33 +59,62 @@ jobs:
         with:
           go-version: "1.24.11"
 
-      - name: Build CLI binaries
+      - name: Install RPM tools
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends rpm
+
+      - name: Validate CLI source
         run: |
+          test -z "$(gofmt -l $(git ls-files '*.go'))"
+          go vet ./...
+          go test ./...
+          go run golang.org/x/vuln/cmd/govulncheck@v1.1.4 ./...
 
+      - name: Build and package CLI binaries
+        run: |
           VERSION=${{ needs.metadata.outputs.version }}
-
-          GOOS=linux GOARCH=amd64 GOAMD64=v1 go build -ldflags "-X github.com/byterings/bgit/cmd.version=$VERSION" -o bgit-linux-amd64 .
-          GOOS=linux GOARCH=arm64 go build -ldflags "-X github.com/byterings/bgit/cmd.version=$VERSION" -o bgit-linux-arm64 .
-          GOOS=darwin GOARCH=amd64 go build -ldflags "-X github.com/byterings/bgit/cmd.version=$VERSION" -o bgit-darwin-amd64 .
-          GOOS=darwin GOARCH=arm64 go build -ldflags "-X github.com/byterings/bgit/cmd.version=$VERSION" -o bgit-darwin-arm64 .
-          GOOS=windows GOARCH=amd64 go build -ldflags "-X github.com/byterings/bgit/cmd.version=$VERSION" -o bgit-windows-amd64.exe .
-          GOOS=windows GOARCH=arm64 go build -ldflags "-X github.com/byterings/bgit/cmd.version=$VERSION" -o bgit-windows-arm64.exe .
+          SOURCE_DATE_EPOCH=$(git log -1 --format=%ct)
+          export SOURCE_DATE_EPOCH
+          mkdir -p dist
+          for target in linux/amd64 linux/arm64 darwin/amd64 darwin/arm64 windows/amd64 windows/arm64; do
+            GOOS=${target%/*} GOARCH=${target#*/} GOAMD64=v1 CGO_ENABLED=0 \
+              go build -trimpath -buildvcs=false -ldflags "-s -w -X github.com/byterings/bgit/cmd.version=$VERSION" \
+              -o "dist/bgit-${target%/*}-${target#*/}$( [ "${target%/*}" = windows ] && echo .exe )" .
+          done
+          for os in linux darwin; do
+            for arch in amd64 arm64; do
+              name="bgit-${os}-${arch}"
+              mkdir -p "dist/package-contents/$name"
+              cp "dist/$name" "dist/package-contents/$name/"
+              cp LICENSE README.md "dist/package-contents/$name/"
+              find "dist/package-contents/$name" -exec touch -h -d "@$SOURCE_DATE_EPOCH" {} +
+              tar --sort=name --mtime="@$SOURCE_DATE_EPOCH" --owner=0 --group=0 --numeric-owner \
+                -C dist/package-contents -cf - "$name" | gzip -n > "dist/bgit_${VERSION}_${os}_${arch}.tar.gz"
+            done
+          done
+          for arch in amd64 arm64; do
+            name="bgit-windows-${arch}"
+            mkdir -p "dist/package-contents/$name"
+            cp "dist/$name.exe" "dist/package-contents/$name/bgit.exe"
+            cp LICENSE README.md "dist/package-contents/$name/"
+            find "dist/package-contents/$name" -exec touch -h -d "@$SOURCE_DATE_EPOCH" {} +
+            (cd dist/package-contents && zip -X -qr "../bgit_${VERSION}_windows_${arch}.zip" "$name")
+          done
+          for arch in amd64 arm64; do
+            scripts/build-rpm.sh "$VERSION" "$arch" "dist/bgit-linux-$arch" dist
+          done
+          rm -rf dist/package-contents
+          python3 scripts/generate-package-manifests.py "$VERSION" dist
 
       - name: Upload CLI release assets
         uses: actions/upload-artifact@v4
         with:
           name: cli-release-assets
           path: |
-            bgit-linux-amd64
-            bgit-linux-arm64
-            bgit-darwin-amd64
-            bgit-darwin-arm64
-            bgit-windows-amd64.exe
-            bgit-windows-arm64.exe
+            dist/**
 
   build-desktop-linux:
     needs: metadata
-    if: needs.metadata.outputs.exists == 'false'
+    if: needs.metadata.outputs.exists == 'false' || github.event_name == 'workflow_dispatch' || github.ref != 'refs/heads/main'
     # Pinned to the oldest supported distro so the binary links against an
     # older glibc and keeps working on Ubuntu 22.04+ / Debian 12+.
     runs-on: ubuntu-22.04
@@ -138,7 +171,7 @@ jobs:
 
   build-desktop-windows:
     needs: metadata
-    if: needs.metadata.outputs.exists == 'false'
+    if: needs.metadata.outputs.exists == 'false' || github.event_name == 'workflow_dispatch' || github.ref != 'refs/heads/main'
     runs-on: windows-latest
     env:
       # Optional code signing. Without these secrets the app and installer
@@ -243,7 +276,7 @@ jobs:
 
   build-desktop-macos:
     needs: metadata
-    if: needs.metadata.outputs.exists == 'false'
+    if: needs.metadata.outputs.exists == 'false' || github.event_name == 'workflow_dispatch' || github.ref != 'refs/heads/main'
     runs-on: macos-latest
     env:
       # Optional signing and notarization. Without these secrets the app is
@@ -335,7 +368,7 @@ jobs:
       - build-desktop-linux
       - build-desktop-windows
       - build-desktop-macos
-    if: needs.metadata.outputs.exists == 'false'
+    if: needs.metadata.outputs.exists == 'false' || github.event_name == 'workflow_dispatch' || github.ref != 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout code
@@ -346,6 +379,9 @@ jobs:
         with:
           go-version: "1.24.11"
 
+      - name: Install RPM validation tools
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends rpm
+
       - name: Generate changelog
         run: go run scripts/generate-changelog.go
 
@@ -355,6 +391,66 @@ jobs:
           pattern: "*-release-assets"
           merge-multiple: true
           path: dist
+
+      - name: Validate CLI release artifacts
+        run: |
+          rm -f dist/SHA256SUMS
+          chmod +x dist/bgit-linux-amd64 dist/bgit-linux-arm64 dist/bgit-darwin-amd64 dist/bgit-darwin-arm64
+          (cd dist && find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS)
+          cd dist
+          sha256sum -c SHA256SUMS
+          for archive in bgit_*.tar.gz; do
+            tar -tzf "$archive" | grep -E '/LICENSE$'
+            tar -tzf "$archive" | grep -E '/README.md$'
+            tar -tzf "$archive" | grep -E '/bgit-(linux|darwin)-(amd64|arm64)$'
+          done
+          for archive in bgit_*.zip; do
+            unzip -t "$archive"
+            unzip -Z1 "$archive" | grep -E '/bgit.exe$'
+            unzip -Z1 "$archive" | grep -E '/LICENSE$'
+            unzip -Z1 "$archive" | grep -E '/README.md$'
+          done
+          python3 -m json.tool manifests/scoop/bgit.json >/dev/null
+          test -f "manifests/winget/manifests/b/ByteRings/bgit/${{ needs.metadata.outputs.version }}/ByteRings.bgit.installer.yaml"
+          test -f manifests/homebrew/bgit.rb
+          test -f manifests/aur/PKGBUILD
+          test -f manifests/aur/.SRCINFO
+          for binary in bgit-linux-amd64 bgit-linux-arm64 bgit-darwin-amd64 bgit-darwin-arm64; do
+            test -x "$binary"
+          done
+          ./bgit-linux-amd64 --version | grep -F "${{ needs.metadata.outputs.version }}"
+          for package in *.rpm; do
+            rpm -qp "$package" >/dev/null
+            package_arch=$(rpm -qp --qf '%{ARCH}' "$package")
+            root=$(mktemp -d)
+            rpm --root "$root" --initdb
+            rpm --root "$root" --nodeps --ignorearch -i "$PWD/$package"
+            test -x "$root/usr/bin/bgit"
+            if [ "$package_arch" = x86_64 ]; then
+              "$root/usr/bin/bgit" --version | grep -F "${{ needs.metadata.outputs.version }}"
+            fi
+            rpm --root "$root" -e bgit
+            test ! -e "$root/usr/bin/bgit"
+            rm -rf "$root"
+          done
+
+      - name: Attest release artifacts
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: |
+            dist/bgit-linux-amd64
+            dist/bgit-linux-arm64
+            dist/bgit-darwin-amd64
+            dist/bgit-darwin-arm64
+            dist/bgit-windows-amd64.exe
+            dist/bgit-windows-arm64.exe
+            dist/bgit_*.tar.gz
+            dist/bgit_*.zip
+            dist/*.rpm
+            dist/SHA256SUMS
+            dist/manifests/**/*
+            dist/bgit-desktop-*
 
       - name: Extract release notes
         run: |
@@ -370,6 +466,10 @@ jobs:
           $SUMMARY
 
           ### CLI Installation
+
+          CLI archives are attached for Linux (amd64, arm64), macOS (amd64, arm64), and Windows (amd64, arm64). Unix archives are `.tar.gz`; Windows archives are `.zip`. Existing standalone binary asset names are retained. Verify downloads against `SHA256SUMS`. Linux x86-64 builds target the baseline `GOAMD64=v1` instruction set.
+
+          Linux RPM packages are attached for x86_64 and aarch64. WinGet, Scoop, Homebrew, and AUR manifests are included for package maintainers; external publication is manual.
 
           **Linux**
           \`\`\`bash
@@ -415,6 +515,7 @@ jobs:
           EOF
 
       - name: Create GitHub Release
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v${{ needs.metadata.outputs.version }}
@@ -429,6 +530,11 @@ jobs:
             dist/bgit-darwin-arm64
             dist/bgit-windows-amd64.exe
             dist/bgit-windows-arm64.exe
+            dist/bgit_*.tar.gz
+            dist/bgit_*.zip
+            dist/*.rpm
+            dist/SHA256SUMS
+            dist/manifests/**/*
             dist/bgit-desktop-linux-amd64
             dist/bgit-desktop-linux-amd64.deb
             dist/bgit-desktop-windows-amd64.exe
@@ -439,6 +545,7 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Trigger website rebuild (Cloudflare Pages)
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         run: |
           echo "Waiting 5 minutes for GitHub CDN cache to update..."
           sleep 300

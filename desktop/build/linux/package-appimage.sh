@@ -15,6 +15,10 @@ APPDIR="$(mktemp -d)"
 trap 'rm -rf "$APPDIR"' EXIT
 
 [[ -x "$BINARY" ]] || { echo "executable not found: $BINARY" >&2; exit 1; }
+file "$HERE/bgit-desktop.png" | grep -F "256 x 256" >/dev/null || {
+    echo "desktop/build/linux/bgit-desktop.png must be exactly 256x256 pixels" >&2
+    exit 1
+}
 mkdir -p "$OUTPUT_DIR"
 
 # Stage the launcher metadata and use linuxdeploy's GTK plugin to collect GTK

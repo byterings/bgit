@@ -48,6 +48,7 @@ Recent desktop distribution update (R-038):
 - The Windows workflow now builds `bgit-desktop-windows-amd64.msi` with WiX, containing the desktop executable and a Start menu shortcut. Windows signing secrets sign both the MSI and executable when configured; Microsoft Store submissions require a trusted certificate. The MSI expects WebView2 Runtime to already be installed; the existing NSIS installer retains its bootstrap behavior.
 - The Linux workflow now uses linuxdeploy and its GTK plugin to create `bgit-desktop-linux-amd64.AppImage` from the existing baseline x86-64 build, then checks that the AppImage extracts its desktop executable.
 - Follow-up CI fixes: fetch the GTK plugin from its upstream raw script (its old release URL returns 404), add the GTK bundling dependencies, remove the unsupported WiX v4 `Package Platform` attribute, select x64 with `wix build -arch x64`, and validate the extracted desktop binary with the CLI `help` command so CI does not try to initialize a GUI.
+- AppImage follow-up: resize the Linux packaging icon to its declared 256x256 dimensions and check that size before invoking linuxdeploy.
 - README and release notes describe both formats and the AppImage WebKitGTK host dependency.
 - Not yet verified: the package creation steps have not run on their native GitHub Actions runners, and neither new installer has been installed on a clean Windows or Linux host. A manual workflow run builds/validates assets without changing an existing release.
 

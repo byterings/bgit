@@ -137,6 +137,19 @@ jobs:
           gcc --version | head -1
           bash scripts/validate-linux-release.sh "${{ needs.metadata.outputs.version }}"
 
+      - name: Install AppImage packaging tools
+        run: |
+          mkdir -p "$RUNNER_TEMP/appimage-tools"
+          curl -fsSL "https://github.com/linuxdeploy/linuxdeploy/releases/download/continuous/linuxdeploy-x86_64.AppImage" -o "$RUNNER_TEMP/appimage-tools/linuxdeploy"
+          curl -fsSL "https://github.com/linuxdeploy/linuxdeploy-plugin-gtk/releases/download/continuous/linuxdeploy-plugin-gtk.sh" -o "$RUNNER_TEMP/appimage-tools/linuxdeploy-plugin-gtk.sh"
+          chmod +x "$RUNNER_TEMP/appimage-tools/"*
+          echo "$RUNNER_TEMP/appimage-tools" >> "$GITHUB_PATH"
+
+      - name: Package and validate AppImage
+        working-directory: desktop
+        shell: bash
+        run: bash build/linux/package-appimage.sh build/bin/bgit-desktop-linux-amd64 build/bin "${{ needs.metadata.outputs.version }}"
+
       - name: Upload Linux desktop artifacts
         uses: actions/upload-artifact@v4
         with:
@@ -144,6 +157,7 @@ jobs:
           path: |
             desktop/build/bin/bgit-desktop-linux-amd64
             desktop/build/bin/bgit-desktop-linux-amd64.deb
+            desktop/build/bin/bgit-desktop-linux-amd64.AppImage
 
   build-desktop-windows:
     needs: metadata
@@ -242,6 +256,35 @@ jobs:
         shell: bash
         run: mv desktop/build/bin/bgit-amd64-installer.exe desktop/build/bin/bgit-desktop-windows-amd64-installer.exe
 
+      - name: Install WiX Toolset
+        shell: pwsh
+        run: dotnet tool install --global wix --version 4.0.6
+
+      - name: Build Windows MSI
+        shell: pwsh
+        run: |
+          $version = "${{ needs.metadata.outputs.version }}" -replace '-.*$', ''
+          if ($version -notmatch '^\d+\.\d+\.\d+$') { throw "MSI requires a three-part numeric version; got $version" }
+          wix build desktop/packaging/windows/msi/product.wxs `
+            -d Version=$version `
+            -d SourceDir="$((Resolve-Path 'desktop/build/bin').Path)" `
+            -o desktop/build/bin/bgit-desktop-windows-amd64.msi
+          if ($LASTEXITCODE -ne 0) { throw "WiX MSI build failed" }
+          if (-not (Test-Path desktop/build/bin/bgit-desktop-windows-amd64.msi)) { throw "MSI was not created" }
+
+      - name: Sign Windows MSI
+        if: env.WINDOWS_CERTIFICATE != ''
+        shell: pwsh
+        run: |
+          $pfx = Join-Path $env:RUNNER_TEMP "codesign.pfx"
+          [IO.File]::WriteAllBytes($pfx, [Convert]::FromBase64String($env:WINDOWS_CERTIFICATE))
+          $signtool = Get-ChildItem "C:\Program Files (x86)\Windows Kits\10\bin" -Recurse -Filter signtool.exe |
+            Where-Object { $_.FullName -match "x64" } | Sort-Object FullName -Descending | Select-Object -First 1
+          if (-not $signtool) { throw "signtool.exe not found" }
+          & $signtool.FullName sign /f $pfx /p $env:WINDOWS_CERTIFICATE_PASSWORD /fd SHA256 /tr http://timestamp.digicert.com /td SHA256 desktop\build\bin\bgit-desktop-windows-amd64.msi
+          if ($LASTEXITCODE -ne 0) { throw "MSI signing failed" }
+          Remove-Item $pfx
+
       - name: Upload Windows desktop artifacts
         uses: actions/upload-artifact@v4
         with:
@@ -249,6 +292,7 @@ jobs:
           path: |
             desktop/build/bin/bgit-desktop-windows-amd64.exe
             desktop/build/bin/bgit-desktop-windows-amd64-installer.exe
+            desktop/build/bin/bgit-desktop-windows-amd64.msi
 
   build-desktop-macos:
     needs: metadata
@@ -369,6 +413,7 @@ jobs:
         run: |
           rm -f dist/SHA256SUMS
           chmod +x dist/bgit-linux-amd64 dist/bgit-linux-arm64 dist/bgit-darwin-amd64 dist/bgit-darwin-arm64
+          chmod +x dist/bgit-desktop-linux-amd64.AppImage
           (cd dist && find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS)
           cd dist
           sha256sum -c SHA256SUMS
@@ -441,10 +486,10 @@ jobs:
 
           The desktop app works on its own; the CLI is not required. Git must be installed. Full guide: https://github.com/byterings/bgit#install
 
-          - **Windows 10/11:** run \`bgit-desktop-windows-amd64-installer.exe\`. If "Windows protected your PC" appears, choose More info, then Run anyway. Without admin rights, use \`bgit-desktop-windows-amd64.exe\` (no installer).
+          - **Windows 10/11:** run \`bgit-desktop-windows-amd64-installer.exe\`. If "Windows protected your PC" appears, choose More info, then Run anyway. \`bgit-desktop-windows-amd64.msi\` is also attached for Microsoft submission and requires WebView2 Runtime to be installed. The MSI and executable must be signed with a trusted certificate for Store submission; without the Windows signing secrets these assets are unsigned. Without admin rights, use \`bgit-desktop-windows-amd64.exe\` (no installer).
           - **macOS 11 or later (Intel and Apple Silicon):** open \`bgit-desktop-darwin-universal.dmg\` and drag bgit to Applications. If macOS says the app cannot be opened, choose Open Anyway in System Settings, Privacy & Security.
           - **Ubuntu 22.04+, Debian 12+:** \`sudo apt install ./bgit-desktop-linux-amd64.deb\`
-          - **Other Linux:** install GTK 3 and WebKitGTK 4.1, then run \`bgit-desktop-linux-amd64\`.
+          - **Other Linux:** run \`chmod +x bgit-desktop-linux-amd64.AppImage && ./bgit-desktop-linux-amd64.AppImage\` (WebKitGTK 4.1 and compatible host libraries are required); the standalone \`bgit-desktop-linux-amd64\` also needs GTK 3 and WebKitGTK 4.1.
 
           Also attached: \`bgit-desktop-darwin-universal.zip\` (the macOS app without a disk image).
 
@@ -470,8 +515,10 @@ jobs:
             dist/SHA256SUMS
             dist/bgit-desktop-linux-amd64
             dist/bgit-desktop-linux-amd64.deb
+            dist/bgit-desktop-linux-amd64.AppImage
             dist/bgit-desktop-windows-amd64.exe
             dist/bgit-desktop-windows-amd64-installer.exe
+            dist/bgit-desktop-windows-amd64.msi
             dist/bgit-desktop-darwin-universal.dmg
             dist/bgit-desktop-darwin-universal.zip
         env:

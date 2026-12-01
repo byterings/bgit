@@ -46,7 +46,9 @@ bgit is a Go CLI for managing multiple Git identities on one machine. It switche
 - `internal/git`: global Git config wrappers.
 
 ## Packaging
-- `.github/workflows/release.yml` builds the CLI binaries and the desktop app: an NSIS installer on Windows, a `.dmg` on macOS, and a `.deb` on Linux (`desktop/build/linux/package-deb.sh`).
+- `.github/workflows/release.yml` builds the CLI binaries and the desktop app: Windows NSIS `.exe` and MSI installers, a macOS `.dmg`, and Linux `.deb` and AppImage assets. The MSI definition is `desktop/packaging/windows/msi/product.wxs`; the AppImage packager is `desktop/build/linux/package-appimage.sh`.
+- The Windows MSI installs the desktop executable and Start menu shortcut; it expects the Microsoft Edge WebView2 Runtime to be present. The existing NSIS installer continues to download WebView2 if missing. Microsoft Store MSI submissions require a trusted signature, so configure the existing Windows signing secrets before submitting.
+- The Linux AppImage includes the app and GTK resources through linuxdeploy's GTK plugin; WebKitGTK 4.1 and compatible system libraries remain host dependencies. The `.deb` is still the managed dependency-installing option for Debian-based distributions.
 - CLI release builds retain the standalone binary names for Linux amd64/arm64, macOS amd64/arm64, and Windows amd64/arm64. The workflow builds the CLI with Go 1.27.4 and Linux amd64 sets `GOAMD64=v1`.
 - The release workflow adds checksums and GitHub build provenance while retaining the existing CLI release asset formats. Desktop Linux amd64 retains its separate baseline Go and C/C++ build settings.
 - The release workflow can be exercised on `release-test/**` branches or manually without publishing; release, provenance, and website deployment steps run only for pushes to `main`.

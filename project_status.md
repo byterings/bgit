@@ -50,6 +50,7 @@ Recent desktop distribution update (R-038):
 - Follow-up CI fixes: fetch the GTK plugin from its upstream raw script (its old release URL returns 404), add the GTK bundling dependencies, remove the unsupported WiX v4 `Package Platform` attribute, select x64 with `wix build -arch x64`, and validate the extracted desktop binary with the CLI `help` command so CI does not try to initialize a GUI.
 - AppImage follow-up: resize the Linux packaging icon to its declared 256x256 dimensions and check that size before invoking linuxdeploy.
 - AppImage permission follow-up: run linuxdeploy's GTK deployment before its AppImage output plugin, then normalize AppDir read/traverse permissions and make `AppRun` executable before invoking appimagetool.
+- AppImage extraction follow-up: resolve the binary and output directory to absolute paths so the validation step can execute the image after changing into its temporary extraction directory; print the failing command and line if packaging exits unexpectedly.
 - README and release notes describe both formats and the AppImage WebKitGTK host dependency.
 - Not yet verified: the package creation steps have not run on their native GitHub Actions runners, and neither new installer has been installed on a clean Windows or Linux host. A manual workflow run builds/validates assets without changing an existing release.
 

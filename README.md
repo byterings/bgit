@@ -17,6 +17,8 @@ bgit comes as a **desktop app** and as a **command-line tool (CLI)**. Each works
 
 All downloads are on the [latest release](https://github.com/byterings/bgit/releases/latest) page. The desktop app is 64-bit only (x86-64 on Windows and Linux; Intel and Apple Silicon on macOS).
 
+CLI binaries support Linux amd64/arm64, macOS amd64/arm64, and Windows amd64/arm64. Linux amd64 targets the baseline x86-64 CPU instruction set.
+
 ### Before you start: install Git
 
 bgit uses the Git already on your computer. Check with `git --version` in a terminal.
@@ -119,6 +121,12 @@ irm https://raw.githubusercontent.com/byterings/bgit/main/install.ps1 | iex
 ```
 
 Check the CLI with `bgit --version`.
+
+### Verify CLI release downloads
+
+Every release includes `SHA256SUMS`. Compare the downloaded file's SHA-256 value with its matching entry before installation. On Linux/macOS run `sha256sum <filename>`; in Windows PowerShell run `Get-FileHash .\<filename> -Algorithm SHA256`.
+
+GitHub provenance attestations are published for release artifacts. Verify one with `gh attestation verify <artifact> --repo byterings/bgit`.
 
 ## Desktop App
 

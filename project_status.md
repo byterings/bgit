@@ -18,6 +18,8 @@ bgit is a Go/Cobra CLI for managing multiple Git identities. The current impleme
 - desktop SSH public key display and copy action for GitHub setup
 - desktop GitHub avatar display with initials fallback
 - desktop release workflow artifacts for Linux, Windows, and macOS
+- CLI standalone release binaries for Linux/macOS/Windows (amd64 and arm64), with the existing asset names retained
+- Release SHA-256 checksums and GitHub build provenance attestations
 - automated validation with unit command coverage, comprehensive import/export integration tests, backup portability tests, Docker tests, and guarded real-account acceptance tests
 
 Code remains the source of truth for current behavior.
@@ -31,6 +33,14 @@ Recent fix:
 - Removing a binding now clears stale repo-local Git identity so the repository no longer keeps committing as the old bound user.
 - Deleting an identity now automatically removes its dependent repo bindings and workspace bindings, and clears repo-local Git identity from the affected repositories.
 - CLI confirmation prompts now accept non-TTY yes/no input, so scripted validation can cover delete, remote, check, and sync confirmation flows reliably.
+
+Recent CLI release engineering update (R-037):
+
+- The release keeps the existing standalone CLI asset names and installation process.
+- The CLI job checks Go formatting, runs `go vet` and `go test`, and scans dependencies with `govulncheck` v1.8.0 before building. The earlier scan failed against Go 1.24.11 due to reachable standard-library vulnerabilities; the CLI build now uses Go 1.27.4, which includes fixes for those reports.
+- Release builds still use the version from `version.txt`, and Linux amd64 explicitly targets `GOAMD64=v1`.
+- Release checksums and provenance are additive verification assets. Pushes under `release-test/**` and manual dispatches run build and artifact validation without creating a GitHub release; publishing remains limited to pushes on `main`.
+- Local verification with Go 1.27.4 passed `go test ./...`, `go vet ./...`, and the `govulncheck` scan (no reachable vulnerabilities). All six original CLI targets cross-built, and the Linux amd64 binary printed `bgit version 0.12.4`.
 
 Recent desktop update:
 

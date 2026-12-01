@@ -385,6 +385,15 @@ Goal: users can install the desktop app and manage identities, SSH keys, and rep
 - Priority: High
 - Status: done
 
+---
+
+### R-037
+
+- Title: CLI Release Validation and Integrity
+- Description: Preserve the existing CLI release assets while adding source checks, vulnerability scanning, release checksums, provenance, and safe branch validation
+- Priority: High
+- Status: done
+
 ## Release Milestones
 
 - Note : once a milestone is reached, give a reminder to update the roadmap and release notes and to release a new version.

@@ -47,6 +47,9 @@ bgit is a Go CLI for managing multiple Git identities on one machine. It switche
 
 ## Packaging
 - `.github/workflows/release.yml` builds the CLI binaries and the desktop app: an NSIS installer on Windows, a `.dmg` on macOS, and a `.deb` on Linux (`desktop/build/linux/package-deb.sh`).
+- CLI release builds retain the standalone binary names for Linux amd64/arm64, macOS amd64/arm64, and Windows amd64/arm64. The workflow builds the CLI with Go 1.27.4 and Linux amd64 sets `GOAMD64=v1`.
+- The release workflow adds checksums and GitHub build provenance while retaining the existing CLI release asset formats. Desktop Linux amd64 retains its separate baseline Go and C/C++ build settings.
+- The release workflow can be exercised on `release-test/**` branches or manually without publishing; release, provenance, and website deployment steps run only for pushes to `main`.
 - `desktop/build/` holds packaging inputs (icon, Linux desktop entry, version script). Wails writes its generated files and build output there too; those are ignored by Git.
 - The Linux desktop entry must not pass arguments to the binary, because arguments switch it to CLI mode.
 - Signing and notarization run only when the signing secrets are configured.

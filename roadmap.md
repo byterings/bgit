@@ -402,7 +402,7 @@ Goal: users can install the desktop app and manage identities, SSH keys, and rep
 - Description: Add native Windows MSI and Linux AppImage assets while preserving the current CLI release artifacts, NSIS installer, Debian package, and other platform packages. Document runtime requirements and allow manual builds to validate assets without modifying an existing release.
 - Priority: High
 - Status: in progress
-- Validation remaining: run the workflow on GitHub and install the MSI and AppImage on clean supported hosts.
+- Validation: release-test workflow passed on GitHub Actions (2026-12-01), including AppImage validation and MSI build. Clean-host installation checks remain.
 
 ## Release Milestones
 

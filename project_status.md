@@ -52,7 +52,7 @@ Recent desktop distribution update (R-038):
 - AppImage permission follow-up: run linuxdeploy's GTK deployment before its AppImage output plugin, then normalize AppDir read/traverse permissions and make `AppRun` executable before invoking appimagetool.
 - AppImage extraction follow-up: resolve the binary and output directory to absolute paths so the validation step can execute the image after changing into its temporary extraction directory; print the failing command and line if packaging exits unexpectedly.
 - README and release notes describe both formats and the AppImage WebKitGTK host dependency.
-- Not yet verified: the package creation steps have not run on their native GitHub Actions runners, and neither new installer has been installed on a clean Windows or Linux host. A manual workflow run builds/validates assets without changing an existing release.
+- Verified on GitHub Actions run [46599323801](https://github.com/byterings/bgit/actions/runs/46599323801): the Linux AppImage validation and upload, Windows MSI build, CLI, macOS, and final test-branch artifact validation all passed. No GitHub release was created. Clean-host installation checks remain pending.
 
 Recent desktop update:
 

@@ -1,6 +1,24 @@
 {
   "releases": [
     {
+      "version": "0.12.6",
+      "date": "2026-12-01",
+      "phase": 10,
+      "summary": "Adds a Windows MSI installer and a Linux AppImage for the desktop app.",
+      "features": [
+        {
+          "title": "Windows MSI installer",
+          "description": "The Windows desktop app is now available as an MSI with a Start menu shortcut, alongside the existing NSIS installer. The MSI requires Microsoft Edge WebView2 Runtime; Microsoft Store submissions require the MSI and executable to be signed with a trusted certificate."
+        },
+        {
+          "title": "Linux AppImage",
+          "description": "The Linux AMD64 desktop app is now available as an AppImage. WebKitGTK 4.1 and compatible host libraries are still required; the Debian package remains available for systems that can install dependencies through apt."
+        }
+      ],
+      "fixes": [],
+      "breaking_changes": []
+    },
+    {
       "version": "0.12.3",
       "date": "",
       "phase": 10,

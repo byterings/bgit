@@ -394,6 +394,16 @@ Goal: users can install the desktop app and manage identities, SSH keys, and rep
 - Priority: High
 - Status: done
 
+---
+
+### R-038
+
+- Title: Windows MSI and Linux AppImage Release Assets
+- Description: Add native Windows MSI and Linux AppImage assets while preserving the current CLI release artifacts, NSIS installer, Debian package, and other platform packages. Document runtime requirements and allow manual builds to validate assets without modifying an existing release.
+- Priority: High
+- Status: in progress
+- Validation: release-test workflow passed on GitHub Actions (2026-12-01), including AppImage validation and MSI build. Clean-host installation checks remain.
+
 ## Release Milestones
 
 - Note : once a milestone is reached, give a reminder to update the roadmap and release notes and to release a new version.

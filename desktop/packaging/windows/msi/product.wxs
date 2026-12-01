@@ -1,0 +1,40 @@
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+  <Package
+    Name="bgit"
+    Manufacturer="ByteRings"
+    Version="$(var.Version)"
+    UpgradeCode="4C3C7F4F-0C0C-4CF3-AC90-7F1D5C071E91"
+    Scope="perMachine">
+    <MajorUpgrade DowngradeErrorMessage="A newer version of bgit is already installed." />
+    <MediaTemplate EmbedCab="yes" />
+
+    <StandardDirectory Id="ProgramFiles64Folder">
+      <Directory Id="ByteRingsFolder" Name="ByteRings">
+        <Directory Id="INSTALLFOLDER" Name="bgit" />
+      </Directory>
+    </StandardDirectory>
+    <StandardDirectory Id="ProgramMenuFolder">
+      <Directory Id="ProgramMenuBgitFolder" Name="bgit" />
+    </StandardDirectory>
+
+    <Feature Id="MainFeature" Title="bgit" Level="1">
+      <ComponentRef Id="BgitExecutable" />
+      <ComponentRef Id="StartMenuShortcut" />
+    </Feature>
+  </Package>
+
+  <Fragment>
+    <DirectoryRef Id="INSTALLFOLDER">
+      <Component Id="BgitExecutable" Guid="*">
+        <File Id="BgitExecutableFile" Source="$(var.SourceDir)\bgit-desktop-windows-amd64.exe" KeyPath="yes" />
+      </Component>
+    </DirectoryRef>
+    <DirectoryRef Id="ProgramMenuBgitFolder">
+      <Component Id="StartMenuShortcut" Guid="*">
+        <Shortcut Id="BgitStartMenuShortcut" Name="bgit" Target="[INSTALLFOLDER]bgit-desktop-windows-amd64.exe" WorkingDirectory="INSTALLFOLDER" />
+        <RegistryValue Root="HKLM" Key="Software\ByteRings\bgit" Name="Installed" Type="integer" Value="1" KeyPath="yes" />
+        <RemoveFolder Id="RemoveProgramMenuBgitFolder" On="uninstall" />
+      </Component>
+    </DirectoryRef>
+  </Fragment>
+</Wix>

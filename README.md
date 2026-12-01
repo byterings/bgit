@@ -12,7 +12,7 @@ bgit comes as a **desktop app** and as a **command-line tool (CLI)**. Each works
 
 | | Windows 10/11 | macOS 11+ | Ubuntu 22.04+ / Debian 12+ | Other Linux |
 |---|---|---|---|---|
-| Desktop app | [Installer (.exe)](https://github.com/byterings/bgit/releases/latest/download/bgit-desktop-windows-amd64-installer.exe) | [Disk image (.dmg)](https://github.com/byterings/bgit/releases/latest/download/bgit-desktop-darwin-universal.dmg) | [Package (.deb)](https://github.com/byterings/bgit/releases/latest/download/bgit-desktop-linux-amd64.deb) | [Program file](https://github.com/byterings/bgit/releases/latest/download/bgit-desktop-linux-amd64) |
+| Desktop app | [Installer (.exe)](https://github.com/byterings/bgit/releases/latest/download/bgit-desktop-windows-amd64-installer.exe) · [MSI](https://github.com/byterings/bgit/releases/latest/download/bgit-desktop-windows-amd64.msi) | [Disk image (.dmg)](https://github.com/byterings/bgit/releases/latest/download/bgit-desktop-darwin-universal.dmg) | [Package (.deb)](https://github.com/byterings/bgit/releases/latest/download/bgit-desktop-linux-amd64.deb) · [AppImage](https://github.com/byterings/bgit/releases/latest/download/bgit-desktop-linux-amd64.AppImage) | [AppImage](https://github.com/byterings/bgit/releases/latest/download/bgit-desktop-linux-amd64.AppImage) |
 | CLI | [PowerShell](#cli-on-windows) | [Terminal](#cli-on-macos) | [Terminal](#cli-on-linux) | [Terminal](#cli-on-linux) |
 
 All downloads are on the [latest release](https://github.com/byterings/bgit/releases/latest) page. The desktop app is 64-bit only (x86-64 on Windows and Linux; Intel and Apple Silicon on macOS).
@@ -28,6 +28,8 @@ bgit uses the Git already on your computer. Check with `git --version` in a term
 - **Linux:** `sudo apt install git` (Ubuntu, Debian), `sudo dnf install git` (Fedora), `sudo pacman -S git` (Arch). The `.deb` package installs Git for you.
 
 ### Desktop app on Windows
+
+For Microsoft Store submission workflows, download the [MSI](https://github.com/byterings/bgit/releases/latest/download/bgit-desktop-windows-amd64.msi). It installs for all users under `C:\Program Files\ByteRings\bgit` and adds a Start menu shortcut. Microsoft Edge WebView2 Runtime must be installed; Windows 10/11 usually includes it. The MSI does not download the runtime. Microsoft requires MSI submissions and their executable files to be signed with a trusted code-signing certificate; this workflow signs them only when `WINDOWS_CERTIFICATE` and `WINDOWS_CERTIFICATE_PASSWORD` are configured.
 
 1. Download [`bgit-desktop-windows-amd64-installer.exe`](https://github.com/byterings/bgit/releases/latest/download/bgit-desktop-windows-amd64-installer.exe).
 2. Open it. If Windows shows "Windows protected your PC", choose **More info**, then **Run anyway**. (This appears until releases are code signed.)
@@ -77,6 +79,15 @@ chmod +x bgit-desktop
 mkdir -p ~/.local/bin && mv bgit-desktop ~/.local/bin/
 bgit-desktop
 ```
+
+You can also try the [AppImage](https://github.com/byterings/bgit/releases/latest/download/bgit-desktop-linux-amd64.AppImage) on other distributions. Make it executable and launch it:
+
+```bash
+chmod +x bgit-desktop-linux-amd64.AppImage
+./bgit-desktop-linux-amd64.AppImage
+```
+
+The AppImage bundles the app and GTK resources, but WebKitGTK 4.1 and its system libraries must still be available on the host. The `.deb` remains the recommended install on Ubuntu and Debian because it declares those dependencies for apt.
 
 ### First launch
 

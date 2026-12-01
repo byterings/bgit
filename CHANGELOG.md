@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.12.6] - 2026-12-01 (Phase 10)
+
+Adds a Windows MSI installer and a Linux AppImage for the desktop app.
+
+### Added
+- **Windows MSI installer** - The Windows desktop app is now available as an MSI with a Start menu shortcut, alongside the existing NSIS installer. The MSI requires Microsoft Edge WebView2 Runtime; Microsoft Store submissions require the MSI and executable to be signed with a trusted certificate.
+- **Linux AppImage** - The Linux AMD64 desktop app is now available as an AppImage. WebKitGTK 4.1 and compatible host libraries are still required; the Debian package remains available for systems that can install dependencies through apt.
+
 ## [0.12.3] - TBD (Phase 10)
 
 Improves Linux desktop compatibility on older AMD64 computers and makes the Linux desktop downloads work across the same broad CPU baseline.

@@ -18,6 +18,7 @@ bgit is a Go/Cobra CLI for managing multiple Git identities. The current impleme
 - desktop SSH public key display and copy action for GitHub setup
 - desktop GitHub avatar display with initials fallback
 - desktop release workflow artifacts for Linux, Windows, and macOS
+- Windows MSI and Linux AppImage packaging are now defined in the release workflow alongside the existing desktop artifacts; their first GitHub Actions build and installation checks are still pending.
 - CLI standalone release binaries for Linux/macOS/Windows (amd64 and arm64), with the existing asset names retained
 - Release SHA-256 checksums and GitHub build provenance attestations
 - automated validation with unit command coverage, comprehensive import/export integration tests, backup portability tests, Docker tests, and guarded real-account acceptance tests
@@ -41,6 +42,17 @@ Recent CLI release engineering update (R-037):
 - Release builds still use the version from `version.txt`, and Linux amd64 explicitly targets `GOAMD64=v1`.
 - Release checksums and provenance are additive verification assets. Pushes under `release-test/**` and manual dispatches run build and artifact validation without creating a GitHub release; publishing remains limited to pushes on `main`.
 - Local verification with Go 1.27.4 passed `go test ./...`, `go vet ./...`, and the `govulncheck` scan (no reachable vulnerabilities). All six original CLI targets cross-built, and the Linux amd64 binary printed `bgit version 0.12.4`.
+
+Recent desktop distribution update (R-038):
+
+- The Windows workflow now builds `bgit-desktop-windows-amd64.msi` with WiX, containing the desktop executable and a Start menu shortcut. Windows signing secrets sign both the MSI and executable when configured; Microsoft Store submissions require a trusted certificate. The MSI expects WebView2 Runtime to already be installed; the existing NSIS installer retains its bootstrap behavior.
+- The Linux workflow now uses linuxdeploy and its GTK plugin to create `bgit-desktop-linux-amd64.AppImage` from the existing baseline x86-64 build, then checks that the AppImage extracts its desktop executable.
+- Follow-up CI fixes: fetch the GTK plugin from its upstream raw script (its old release URL returns 404), add the GTK bundling dependencies, remove the unsupported WiX v4 `Package Platform` attribute, select x64 with `wix build -arch x64`, and validate the extracted desktop binary with the CLI `help` command so CI does not try to initialize a GUI.
+- AppImage follow-up: resize the Linux packaging icon to its declared 256x256 dimensions and check that size before invoking linuxdeploy.
+- AppImage permission follow-up: run linuxdeploy's GTK deployment before its AppImage output plugin, then normalize AppDir read/traverse permissions and make `AppRun` executable before invoking appimagetool.
+- AppImage extraction follow-up: resolve the binary and output directory to absolute paths so the validation step can execute the image after changing into its temporary extraction directory; print the failing command and line if packaging exits unexpectedly.
+- README and release notes describe both formats and the AppImage WebKitGTK host dependency.
+- Verified on GitHub Actions run [46599323801](https://github.com/byterings/bgit/actions/runs/46599323801): the Linux AppImage validation and upload, Windows MSI build, CLI, macOS, and final test-branch artifact validation all passed. No GitHub release was created. Clean-host installation checks remain pending.
 
 Recent desktop update:
 

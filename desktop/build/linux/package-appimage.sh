@@ -36,8 +36,19 @@ rm -f "$OUTPUT_DIR/bgit-desktop-linux-amd64.AppImage"
         --executable "$APPDIR/usr/bin/bgit-desktop" \
         --desktop-file "$APPDIR/usr/share/applications/bgit-desktop.desktop" \
         --icon-file "$APPDIR/usr/share/icons/hicolor/256x256/apps/bgit-desktop.png" \
-        --plugin gtk \
-        --output appimage
+        --plugin gtk
+)
+
+# mktemp creates the AppDir as private (0700), and linuxdeploy may leave its
+# generated AppRun without execute permission. appimagetool rejects either
+# condition, so make the staged tree readable/traversable before packaging.
+[[ -f "$APPDIR/AppRun" ]] || { echo "linuxdeploy did not create AppRun" >&2; exit 1; }
+chmod -R a+rX "$APPDIR"
+chmod a+rx "$APPDIR/AppRun"
+
+(
+    cd "$OUTPUT_DIR"
+    linuxdeploy --appdir "$APPDIR" --output appimage
 )
 
 APPIMAGE="$OUTPUT_DIR/bgit-desktop-linux-amd64.AppImage"

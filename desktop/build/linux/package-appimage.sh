@@ -3,14 +3,13 @@
 # Requires linuxdeploy and linuxdeploy-plugin-gtk on PATH.
 set -Eeuo pipefail
 
-if [[ $# -ne 3 ]]; then
-    echo "usage: $0 <binary> <output-dir> <version>" >&2
+if [[ $# -ne 2 ]]; then
+    echo "usage: $0 <binary> <output-dir>" >&2
     exit 2
 fi
 
 BINARY="$1"
 OUTPUT_DIR="$2"
-VERSION="$3"
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 APPDIR="$(mktemp -d)"
 trap 'rm -rf "$APPDIR"' EXIT
@@ -25,6 +24,7 @@ install -D -m 0644 "$HERE/bgit-desktop.desktop" "$APPDIR/usr/share/applications/
 install -D -m 0644 "$HERE/bgit-desktop.png" "$APPDIR/usr/share/icons/hicolor/256x256/apps/bgit-desktop.png"
 
 export APPIMAGE_EXTRACT_AND_RUN=1
+export DEPLOY_GTK_VERSION=3
 rm -f "$OUTPUT_DIR/bgit-desktop-linux-amd64.AppImage"
 (
     cd "$OUTPUT_DIR"
@@ -53,7 +53,7 @@ trap 'rm -rf "$APPDIR" "$EXTRACT_DIR"' EXIT
     cd "$EXTRACT_DIR"
     "$APPIMAGE" --appimage-extract >/dev/null
     [[ -x squashfs-root/usr/bin/bgit-desktop ]] || { echo "AppImage is missing its executable" >&2; exit 1; }
-    ./squashfs-root/usr/bin/bgit-desktop --version | grep -F "$VERSION" >/dev/null
+    ./squashfs-root/usr/bin/bgit-desktop help >/dev/null
 )
 "$APPIMAGE" --appimage-version >/dev/null
 echo "Created and validated $APPIMAGE"

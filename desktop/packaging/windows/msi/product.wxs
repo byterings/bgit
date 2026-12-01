@@ -4,8 +4,7 @@
     Manufacturer="ByteRings"
     Version="$(var.Version)"
     UpgradeCode="4C3C7F4F-0C0C-4CF3-AC90-7F1D5C071E91"
-    Scope="perMachine"
-    Platform="x64">
+    Scope="perMachine">
     <MajorUpgrade DowngradeErrorMessage="A newer version of bgit is already installed." />
     <MediaTemplate EmbedCab="yes" />
 

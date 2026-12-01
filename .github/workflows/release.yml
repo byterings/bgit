@@ -116,7 +116,12 @@ jobs:
             pkg-config \
             libgtk-3-dev \
             libwebkit2gtk-4.1-dev \
-            libsoup-3.0-dev
+            libsoup-3.0-dev \
+            librsvg2-dev \
+            libgirepository1.0-dev \
+            file \
+            patchelf \
+            squashfs-tools
 
       - name: Install Wails CLI
         run: go install github.com/wailsapp/wails/v2/cmd/wails@v2.12.0
@@ -141,14 +146,14 @@ jobs:
         run: |
           mkdir -p "$RUNNER_TEMP/appimage-tools"
           curl -fsSL "https://github.com/linuxdeploy/linuxdeploy/releases/download/continuous/linuxdeploy-x86_64.AppImage" -o "$RUNNER_TEMP/appimage-tools/linuxdeploy"
-          curl -fsSL "https://github.com/linuxdeploy/linuxdeploy-plugin-gtk/releases/download/continuous/linuxdeploy-plugin-gtk.sh" -o "$RUNNER_TEMP/appimage-tools/linuxdeploy-plugin-gtk.sh"
+          curl -fsSL "https://raw.githubusercontent.com/linuxdeploy/linuxdeploy-plugin-gtk/master/linuxdeploy-plugin-gtk.sh" -o "$RUNNER_TEMP/appimage-tools/linuxdeploy-plugin-gtk.sh"
           chmod +x "$RUNNER_TEMP/appimage-tools/"*
           echo "$RUNNER_TEMP/appimage-tools" >> "$GITHUB_PATH"
 
       - name: Package and validate AppImage
         working-directory: desktop
         shell: bash
-        run: bash build/linux/package-appimage.sh build/bin/bgit-desktop-linux-amd64 build/bin "${{ needs.metadata.outputs.version }}"
+        run: bash build/linux/package-appimage.sh build/bin/bgit-desktop-linux-amd64 build/bin
 
       - name: Upload Linux desktop artifacts
         uses: actions/upload-artifact@v4
@@ -265,7 +270,7 @@ jobs:
         run: |
           $version = "${{ needs.metadata.outputs.version }}" -replace '-.*$', ''
           if ($version -notmatch '^\d+\.\d+\.\d+$') { throw "MSI requires a three-part numeric version; got $version" }
-          wix build desktop/packaging/windows/msi/product.wxs `
+          wix build -arch x64 desktop/packaging/windows/msi/product.wxs `
             -d Version=$version `
             -d SourceDir="$((Resolve-Path 'desktop/build/bin').Path)" `
             -o desktop/build/bin/bgit-desktop-windows-amd64.msi

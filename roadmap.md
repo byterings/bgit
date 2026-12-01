@@ -389,8 +389,8 @@ Goal: users can install the desktop app and manage identities, SSH keys, and rep
 
 ### R-037
 
-- Title: CLI Distribution and Release Engineering
-- Description: Package supported cross-platform CLI builds, prepare package-manager manifests and RPM metadata, publish checksums and provenance, validate release artifacts, and document installation and verification
+- Title: CLI Release Validation and Integrity
+- Description: Preserve the existing CLI release assets while adding source checks, vulnerability scanning, release checksums, provenance, and safe branch validation
 - Priority: High
 - Status: done
 

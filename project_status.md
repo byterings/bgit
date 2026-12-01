@@ -18,9 +18,8 @@ bgit is a Go/Cobra CLI for managing multiple Git identities. The current impleme
 - desktop SSH public key display and copy action for GitHub setup
 - desktop GitHub avatar display with initials fallback
 - desktop release workflow artifacts for Linux, Windows, and macOS
-- CLI release archives for Linux/macOS (amd64 and arm64) and Windows (amd64 and arm64), with legacy standalone binary assets retained
-- CLI RPM packaging for x86_64 and aarch64, SHA-256 checksums covering CLI and desktop release assets, and GitHub build provenance attestations
-- Release-generated WinGet, Scoop, Homebrew tap, and AUR manifests with archive hashes; external repository publication remains manual
+- CLI standalone release binaries for Linux/macOS/Windows (amd64 and arm64), with the existing asset names retained
+- Release SHA-256 checksums and GitHub build provenance attestations
 - automated validation with unit command coverage, comprehensive import/export integration tests, backup portability tests, Docker tests, and guarded real-account acceptance tests
 
 Code remains the source of truth for current behavior.
@@ -37,15 +36,11 @@ Recent fix:
 
 Recent CLI release engineering update (R-037):
 
-- The CLI release workflow checks Go formatting, runs `go vet` and `go test`, and scans dependencies with `govulncheck` before building release binaries.
-- Cross-platform CLI builds use `CGO_ENABLED=0`, `-trimpath`, disabled VCS build metadata, and embed the version from `version.txt`. Linux amd64 explicitly uses `GOAMD64=v1`.
-- Release archives use `bgit_<version>_<os>_<arch>` names and include the binary, LICENSE, and README; existing standalone binary filenames remain published for compatibility.
-- Linux RPMs map Go amd64/arm64 to RPM x86_64/aarch64. The release job validates RPM metadata and performs an isolated install, version check, and uninstall.
-- The release job checks archive integrity, generated manifest presence, version output, and SHA-256 for all final CLI and desktop release assets before publishing. Build provenance attestations are generated for release artifacts.
-- Pushes under `release-test/**` and manual dispatches execute the build and artifact-validation jobs without creating a GitHub Release, publishing attestations, or triggering the website hook; those publish steps remain limited to pushes on `main`.
-- `scripts/generate-package-manifests.py` creates versioned WinGet, Scoop, Homebrew, and AUR metadata from the built archive hashes. Publishing to WinGet, a ByteRings Scoop bucket/Homebrew tap, or AUR remains a manual maintainer action.
-- Local verification: `go test ./...`, `go vet ./...`, and cross-compilation for all six OS/architecture targets passed. Manifest generation fixtures and Python/ shell syntax checks passed. RPM building/install tests and the GitHub Actions workflow itself were not run locally because RPM tools are unavailable here and Actions requires GitHub.
-- The current version source is `0.12.4`; the latest checked-in `changelog.json` entry is `0.12.3`, so release notes for `0.12.4` use the workflow's generic fallback until its changelog entry is supplied.
+- The release keeps the existing standalone CLI asset names and installation process.
+- The CLI job checks Go formatting, runs `go vet` and `go test`, and scans dependencies with `govulncheck` v1.8.0 before building. The earlier scan failed against Go 1.24.11 due to reachable standard-library vulnerabilities; the CLI build now uses Go 1.27.4, which includes fixes for those reports.
+- Release builds still use the version from `version.txt`, and Linux amd64 explicitly targets `GOAMD64=v1`.
+- Release checksums and provenance are additive verification assets. Pushes under `release-test/**` and manual dispatches run build and artifact validation without creating a GitHub release; publishing remains limited to pushes on `main`.
+- Local verification with Go 1.27.4 passed `go test ./...`, `go vet ./...`, and the `govulncheck` scan (no reachable vulnerabilities). All six original CLI targets cross-built, and the Linux amd64 binary printed `bgit version 0.12.4`.
 
 Recent desktop update:
 

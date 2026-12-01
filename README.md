@@ -88,56 +88,45 @@ Uninstalling the app only removes the program. To also undo what bgit set up (th
 
 ### CLI on Linux
 
-Download the Linux archive for your CPU (x86-64 or ARM64) from the [latest release](https://github.com/byterings/bgit/releases/latest), verify its checksum against `SHA256SUMS`, extract it, and install. The following commands use the x86-64 archive; substitute `arm64` for ARM64:
-
 ```bash
-tar -xzf bgit_<version>_linux_amd64.tar.gz
-sudo install -m 0755 bgit-linux-amd64/bgit-linux-amd64 /usr/local/bin/bgit
+curl -L https://github.com/byterings/bgit/releases/latest/download/bgit-linux-amd64 -o bgit
+chmod +x bgit
+sudo mv bgit /usr/local/bin/
 ```
 
-Use `amd64` for x86-64 and `arm64` for ARM64. The existing standalone assets (`bgit-linux-amd64` and `bgit-linux-arm64`) remain available for scripts that depend on their names.
-
-Upgrade by installing the newer archive's binary over `/usr/local/bin/bgit`; uninstall the program with `sudo rm /usr/local/bin/bgit`. Make sure `/usr/local/bin` is on your `PATH`.
-
-The Linux `.deb` is for the desktop app. No CLI `.deb` is published yet. Fedora/RHEL/openSUSE users can install the matching `bgit-<version>-1.x86_64.rpm` or `bgit-<version>-1.aarch64.rpm` with `sudo dnf install ./<package>.rpm` (or `zypper install`). Upgrade with the same command and remove with `sudo dnf remove bgit`.
+For Linux ARM devices, use `bgit-linux-arm64`.
 
 ### CLI on macOS
 
-Download the archive from the [latest release](https://github.com/byterings/bgit/releases/latest), verify its checksum, and extract it. For example, on Apple Silicon:
+Intel Macs:
 
 ```bash
-tar -xzf bgit_<version>_darwin_arm64.tar.gz
-sudo install -m 0755 bgit-darwin-arm64/bgit-darwin-arm64 /usr/local/bin/bgit
+curl -L https://github.com/byterings/bgit/releases/latest/download/bgit-darwin-amd64 -o bgit
+chmod +x bgit
+sudo mv bgit /usr/local/bin/
 ```
 
-On Intel Macs, substitute `darwin_amd64` and `bgit-darwin-amd64`.
+Apple Silicon Macs:
 
-**Homebrew (tap publication pending):** `brew install byterings/tap/bgit`
-
-Upgrade with `brew upgrade bgit`; uninstall with `brew uninstall bgit`. For a manual install, replace the binary in `/usr/local/bin` to upgrade or remove it to uninstall.
+```bash
+curl -L https://github.com/byterings/bgit/releases/latest/download/bgit-darwin-arm64 -o bgit
+chmod +x bgit
+sudo mv bgit /usr/local/bin/
+```
 
 ### CLI on Windows
 
-**WinGet (community submission pending):** `winget install --id ByteRings.bgit -e`
-
-**Scoop (ByteRings bucket publication pending):**
-
 ```powershell
-scoop bucket add byterings https://github.com/byterings/scoop-bucket
-scoop install bgit
+irm https://raw.githubusercontent.com/byterings/bgit/main/install.ps1 | iex
 ```
 
-**Manual:** download `bgit_<version>_windows_amd64.zip` or `bgit_<version>_windows_arm64.zip`, extract it, and add the extracted folder to your user or system `PATH`. The executable is `bgit.exe`.
-
-To add it to your user `PATH`, open **Settings → System → About → Advanced system settings → Environment Variables**, select `Path` under user variables, add the extracted `bgit-windows-amd64` (or `bgit-windows-arm64`) folder, and open a new terminal.
-
-Check the CLI with `bgit --version`. Upgrade with `winget upgrade --id ByteRings.bgit -e`, `scoop update bgit`, or replace the executable with the newer archive version. Uninstall with `winget uninstall ByteRings.bgit`, `scoop uninstall bgit`, or delete the manual installation and remove its folder from `PATH`.
+Check the CLI with `bgit --version`.
 
 ### Verify CLI release downloads
 
 Every release includes `SHA256SUMS`. Compare the downloaded file's SHA-256 value with its matching entry before installation. On Linux/macOS run `sha256sum <filename>`; in Windows PowerShell run `Get-FileHash .\<filename> -Algorithm SHA256`.
 
-GitHub provenance attestations are published for release artifacts. Verify one with `gh attestation verify <artifact> --repo byterings/bgit`. Versioned WinGet, Scoop, Homebrew, and AUR manifests are attached under `manifests/` in each release. The WinGet files include the community repository's expected `manifests/b/ByteRings/bgit/<version>/` layout. External submissions and tap/bucket publication remain manual.
+GitHub provenance attestations are published for release artifacts. Verify one with `gh attestation verify <artifact> --repo byterings/bgit`.
 
 ## Desktop App
 

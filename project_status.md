@@ -25,6 +25,12 @@ bgit is a Go/Cobra CLI for managing multiple Git identities. The current impleme
 
 Code remains the source of truth for current behavior.
 
+Release download statistics (R-039):
+
+- The README shows separate CLI and desktop download badges. A workflow refreshes them every six hours using the built-in GitHub token and publishes the JSON files to the dedicated `download-stats` branch.
+- Totals include all published releases and prereleases, using the Releases API counters for each uploaded binary and package. Checksums, signatures, metadata, and GitHub-generated source archives are excluded. A download of each package counts separately.
+- bgitcli.com can fetch the [public statistics feed](https://raw.githubusercontent.com/byterings/bgit/download-stats/downloads.json) without a token once the first workflow run publishes it. Schema version 1 provides numeric `cliDownloads` and `desktopDownloads` fields and an ISO 8601 UTC `updatedAt` timestamp.
+
 Recent fix:
 
 - Bound repositories now write and validate repo-local Git `user.name` and `user.email` for the bound identity.

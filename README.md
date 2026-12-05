@@ -2,6 +2,9 @@
 
 Never commit with the wrong Git identity again.
 
+[![BGIT CLI Downloads](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fbyterings%2Fbgit%2Fdownload-stats%2Fcli-downloads.json)](https://github.com/byterings/bgit/releases)
+[![BGIT Desktop Downloads](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fbyterings%2Fbgit%2Fdownload-stats%2Fdesktop-downloads.json)](https://github.com/byterings/bgit/releases)
+
 ## Description
 
 bgit is a CLI tool that helps developers manage multiple Git identities (work, personal, client) without manually editing `.gitconfig` or SSH configuration.

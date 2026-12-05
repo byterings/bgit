@@ -404,6 +404,13 @@ Goal: users can install the desktop app and manage identities, SSH keys, and rep
 - Status: in progress
 - Validation: release-test workflow passed on GitHub Actions (2026-12-01), including AppImage validation and MSI build. Clean-host installation checks remain.
 
+### R-039
+
+- Title: Release Download Statistics
+- Description: Show separate CLI and desktop download badges and publish statistics for bgitcli.com from GitHub release assets.
+- Priority: Medium
+- Status: done
+
 ## Release Milestones
 
 - Note : once a milestone is reached, give a reminder to update the roadmap and release notes and to release a new version.

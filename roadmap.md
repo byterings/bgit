@@ -407,7 +407,7 @@ Goal: users can install the desktop app and manage identities, SSH keys, and rep
 ### R-039
 
 - Title: Release Download Statistics
-- Description: Show separate CLI and desktop download badges and publish statistics for bgitcli.com from GitHub release assets.
+- Description: Show separate CLI and desktop download badges and publish a shared `download-stats.json` at the root of `main` for bgitcli.com. Refresh every six hours, after release publication, and on demand.
 - Priority: Medium
 - Status: done
 

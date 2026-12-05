@@ -3,6 +3,8 @@ name: Download statistics
 on:
   schedule:
     - cron: '17 */6 * * *'
+  release:
+    types: [published]
   workflow_dispatch:
   push:
     branches:
@@ -20,31 +22,28 @@ concurrency:
 
 jobs:
   refresh:
-    if: github.ref == 'refs/heads/main'
+    if: github.event_name == 'release' || github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main
 
       - name: Generate JSON
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: python3 scripts/update-download-stats.py "$RUNNER_TEMP/download-stats"
+        run: python3 scripts/update-download-stats.py download-stats.json
 
       - name: Publish JSON
         run: |
-          branch_ref=refs/heads/download-stats
-          remote_branch=$(git ls-remote origin "$branch_ref")
-          if [ -n "$remote_branch" ]; then
-            git fetch --depth=1 origin "$branch_ref"
-            git switch --detach FETCH_HEAD
-          else
-            git switch --orphan download-stats
+          git add -- download-stats.json
+          if git diff --cached --quiet; then
+            exit 0
           fi
 
-          cp "$RUNNER_TEMP/download-stats/"*.json .
-          git add -- downloads.json cli-downloads.json desktop-downloads.json
-          git -c user.name='github-actions[bot]' \
-              -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
-              commit -m 'Update download statistics'
-          git push origin "HEAD:$branch_ref"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Update download statistics'
+          git pull --rebase origin main
+          git push origin HEAD:refs/heads/main

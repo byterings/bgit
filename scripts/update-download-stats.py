@@ -19,7 +19,10 @@ PACKAGE_NAME = re.compile(
 def list_items(url, headers):
     while url:
         with urlopen(Request(url, headers=headers), timeout=30) as response:
-            yield from json.load(response)
+            items = json.load(response)
+            if not isinstance(items, list):
+                raise ValueError(f"Expected a list from {url}")
+            yield from items
             next_page = re.search(r'<([^>]+)>;\s*rel="next"', response.headers.get("Link", ""))
             url = next_page.group(1) if next_page else None
 
@@ -49,34 +52,19 @@ def collect_downloads(api_url, repository, token):
     return cli_downloads, desktop_downloads
 
 
-def write_json(path, data):
-    path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
-
-
-def main(output_dir):
+def main(output_path):
     cli_downloads, desktop_downloads = collect_downloads(
         os.environ.get("GITHUB_API_URL", "https://api.github.com"),
         os.environ["GITHUB_REPOSITORY"],
         os.environ.get("GITHUB_TOKEN"),
     )
-    output_dir.mkdir(parents=True, exist_ok=True)
-    write_json(output_dir / "downloads.json", {
-        "schemaVersion": 1,
-        "updatedAt": datetime.now(timezone.utc).isoformat(timespec="seconds"),
-        "cliDownloads": cli_downloads,
-        "desktopDownloads": desktop_downloads,
-    })
-
-    for product, label, downloads in (
-        ("cli", "BGIT CLI Downloads", cli_downloads),
-        ("desktop", "BGIT Desktop Downloads", desktop_downloads),
-    ):
-        write_json(output_dir / f"{product}-downloads.json", {
-            "schemaVersion": 1,
-            "label": label,
-            "message": f"{downloads:,}",
-            "color": "blue",
-        })
+    stats = {
+        "cli_downloads": cli_downloads,
+        "desktop_downloads": desktop_downloads,
+        "total_downloads": cli_downloads + desktop_downloads,
+        "updated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+    }
+    output_path.write_text(json.dumps(stats, indent=2) + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":

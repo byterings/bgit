@@ -27,9 +27,9 @@ Code remains the source of truth for current behavior.
 
 Release download statistics (R-039):
 
-- The README shows separate CLI and desktop download badges. A workflow refreshes them every six hours using the built-in GitHub token and publishes the JSON files to the dedicated `download-stats` branch.
+- The README shows separate CLI and desktop badges from a shared JSON snapshot at the root of `main`. The download statistics workflow runs every six hours, when a release is published, and on manual dispatch. The release workflow dispatches a refresh after publishing with the built-in token.
 - Totals include all published releases and prereleases, using the Releases API counters for each uploaded binary and package. Checksums, signatures, metadata, and GitHub-generated source archives are excluded. A download of each package counts separately.
-- bgitcli.com can fetch the [public statistics feed](https://raw.githubusercontent.com/byterings/bgit/download-stats/downloads.json) without a token once the first workflow run publishes it. Schema version 1 provides numeric `cliDownloads` and `desktopDownloads` fields and an ISO 8601 UTC `updatedAt` timestamp.
+- bgitcli.com can fetch the [public statistics feed](https://raw.githubusercontent.com/byterings/bgit/main/download-stats.json) without a token. The feed provides numeric `cli_downloads`, `desktop_downloads`, and `total_downloads` fields and an ISO 8601 UTC `updated_at` timestamp. A failed API request leaves the last published snapshot in place.
 
 Recent fix:
 

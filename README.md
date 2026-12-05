@@ -2,8 +2,8 @@
 
 Never commit with the wrong Git identity again.
 
-[![BGIT CLI Downloads](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fbyterings%2Fbgit%2Fdownload-stats%2Fcli-downloads.json)](https://github.com/byterings/bgit/releases)
-[![BGIT Desktop Downloads](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fbyterings%2Fbgit%2Fdownload-stats%2Fdesktop-downloads.json)](https://github.com/byterings/bgit/releases)
+[![BGIT CLI Downloads](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fbyterings%2Fbgit%2Fmain%2Fdownload-stats.json&query=%24.cli_downloads&label=BGIT%20CLI%20Downloads&color=blue)](https://github.com/byterings/bgit/releases)
+[![BGIT Desktop Downloads](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fbyterings%2Fbgit%2Fmain%2Fdownload-stats.json&query=%24.desktop_downloads&label=BGIT%20Desktop%20Downloads&color=blue)](https://github.com/byterings/bgit/releases)
 
 ## Description
 

@@ -387,6 +387,11 @@ jobs:
             desktop/build/bin/bgit-desktop-darwin-universal.zip
 
   release:
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+      actions: write
     needs:
       - metadata
       - build-cli
@@ -502,6 +507,7 @@ jobs:
           EOF
 
       - name: Create GitHub Release
+        id: publish_release
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         uses: softprops/action-gh-release@v2
         with:
@@ -528,6 +534,14 @@ jobs:
             dist/bgit-desktop-darwin-universal.zip
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Refresh download statistics
+        if: steps.publish_release.outcome == 'success'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        # Releases published with GITHUB_TOKEN do not trigger release workflows.
+        run: gh api --method POST "repos/$GITHUB_REPOSITORY/actions/workflows/download-stats.yml/dispatches" -f ref=main
+        continue-on-error: true
 
       - name: Trigger website rebuild (Cloudflare Pages)
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
